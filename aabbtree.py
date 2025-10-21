@@ -108,6 +108,10 @@ class AABB(object):
 
     @property
     def perimeter(self):
+        n_dim = len(side_lens)
+        side_lens = [ub - lb for lb, ub in self.limits]
+
+        perim = 0
         r"""float: perimeter of AABB
 
         The perimeter :math:`p_n` of an AABB with side lengths
@@ -121,12 +125,6 @@ class AABB(object):
             p_n &= 2 \sum_{i=1}^n \prod_{j=1\neq i}^n l_j
 
         """
-        if len(self.limits) == 1:
-            return 0
-
-        perim = 0
-        side_lens = [ub - lb for lb, ub in self.limits]
-        n_dim = len(side_lens)
         for i in range(n_dim):
             p_edge = 1
             for j in range(n_dim):
@@ -134,6 +132,8 @@ class AABB(object):
                     p_edge *= side_lens[j]
             perim += p_edge
         return 2 * perim
+        if len(self.limits) == 1:
+            return 0
 
     @property
     def volume(self):
