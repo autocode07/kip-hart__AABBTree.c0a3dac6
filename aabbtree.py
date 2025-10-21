@@ -304,11 +304,6 @@ class AABBTree(object):
             return len(self.left) + len(self.right)
 
     @property
-    def is_leaf(self):
-        """bool: returns True if is leaf node"""
-        return (self.left is None) and (self.right is None)
-
-    @property
     def depth(self):
         """int: Depth of the tree"""
         if self.is_leaf:
