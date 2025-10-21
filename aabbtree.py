@@ -158,16 +158,21 @@ class AABB(object):
     @property
     def corners(self):
         """list: corner points of AABB"""
-
+        if self.limits is None:
+            return []
+    
         n_dim = len(self.limits)
-        f = '{:0' + str(n_dim) + 'b}'
-
         n_corners = 2 ** n_dim
         corners = []
+    
         for i in range(n_corners):
-            inds = [int(s) for s in f.format(i)]  # convert i to binary list
-            corner = [self.limits[d][ind] for d, ind in enumerate(inds)]
+            corner = []
+            for d in range(n_dim):
+                # Use bit d of i to determine if we use min (0) or max (1)
+                bit = (i >> d) & 1
+                corner.append(self.limits[d][bit])
             corners.append(corner)
+    
         return corners
 
     def overlaps(self, aabb):
