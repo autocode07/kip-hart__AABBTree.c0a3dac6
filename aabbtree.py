@@ -222,7 +222,7 @@ class AABB(object):
         return volume
 
 
-class AABBTree(object):
+class AABBTree():
     """Static AABB Tree
 
     An AABB tree where the bounds of each AABB do not change.
