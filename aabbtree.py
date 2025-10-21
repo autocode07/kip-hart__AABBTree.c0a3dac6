@@ -21,6 +21,35 @@ class AABB(object):
 
             The default value is None.
     """
+
+    def overlaps(self, aabb):
+        """Determine if two AABBs overlap
+
+        Args:
+            aabb (AABB): The AABB to check for overlap
+
+        Returns:
+            bool: Flag set to true if the two AABBs overlap
+        """
+        if (self.limits is None) or (aabb.limits is None):
+            return False
+
+        for (min1, max1), (min2, max2) in zip(self.limits, aabb.limits):
+            if min1 >= max2:
+                return False
+            if min2 >= max1:
+                return False
+        return True
+
+    def __next__(self):
+        if self._i < len(self):
+            val = self.limits[self._i]
+            self._i += 1
+            return val
+        raise StopIteration
+
+    def __getitem__(self, key):
+        return self.limits[key]
     def __init__(self, limits=None):
         if limits is not None:
             for lims in limits:
@@ -31,33 +60,6 @@ class AABB(object):
 
         self.limits = limits
         self._i = 0
-
-    def __str__(self):
-        return str(self.limits)
-
-    def __repr__(self):
-        return 'AABB(' + repr(self.limits) + ')'
-
-    def __iter__(self):
-        self._i = 0
-        return self
-
-    def __next__(self):
-        if self._i < len(self):
-            val = self.limits[self._i]
-            self._i += 1
-            return val
-        raise StopIteration
-
-    def next(self):  # pragma: no cover
-        """___next__ for Python 2"""
-        return self.__next__()
-
-    def __getitem__(self, key):
-        return self.limits[key]
-
-    def __len__(self):
-        return len(self.limits)
 
     def __eq__(self, aabb):
         if not isinstance(aabb, AABB):
@@ -76,8 +78,15 @@ class AABB(object):
                 return False
         return True
 
-    def __ne__(self, aabb):
-        return not self.__eq__(aabb)
+    def __len__(self):
+        return len(self.limits)
+
+    def next(self):  # pragma: no cover
+        """___next__ for Python 2"""
+        return self.__next__()
+
+    def __str__(self):
+        return str(self.limits)
 
     @classmethod
     def merge(cls, aabb1, aabb2):
@@ -135,60 +144,6 @@ class AABB(object):
             perim += p_edge
         return 2 * perim
 
-    @property
-    def volume(self):
-        r"""float: volume of AABB
-
-        The volume :math:`V_n` of an AABB with side lengths
-        :math:`l_1 \ldots l_n` is:
-
-        .. math::
-
-            V_1 &= l_1 \\
-            V_2 &= l_1 l_2 \\
-            V_3 &= l_1 l_2 l_3 \\
-            V_n &= \prod_{i=1}^n l_i
-
-        """
-        vol = 1
-        for lb, ub in self.limits:
-            vol *= ub - lb
-        return vol
-
-    @property
-    def corners(self):
-        """list: corner points of AABB"""
-
-        n_dim = len(self.limits)
-        f = '{:0' + str(n_dim) + 'b}'
-
-        n_corners = 2 ** n_dim
-        corners = []
-        for i in range(n_corners):
-            inds = [int(s) for s in f.format(i)]  # convert i to binary list
-            corner = [self.limits[d][ind] for d, ind in enumerate(inds)]
-            corners.append(corner)
-        return corners
-
-    def overlaps(self, aabb):
-        """Determine if two AABBs overlap
-
-        Args:
-            aabb (AABB): The AABB to check for overlap
-
-        Returns:
-            bool: Flag set to true if the two AABBs overlap
-        """
-        if (self.limits is None) or (aabb.limits is None):
-            return False
-
-        for (min1, max1), (min2, max2) in zip(self.limits, aabb.limits):
-            if min1 >= max2:
-                return False
-            if min2 >= max1:
-                return False
-        return True
-
     def overlap_volume(self, aabb):
         r"""Determine volume of overlap between AABBs
 
@@ -220,6 +175,51 @@ class AABB(object):
 
             volume *= overlap_max - overlap_min
         return volume
+
+    def __iter__(self):
+        self._i = 0
+        return self
+
+    def __repr__(self):
+        return 'AABB(' + repr(self.limits) + ')'
+
+    def __ne__(self, aabb):
+        return not self.__eq__(aabb)
+
+    @property
+    def corners(self):
+        """list: corner points of AABB"""
+
+        n_dim = len(self.limits)
+        f = '{:0' + str(n_dim) + 'b}'
+
+        n_corners = 2 ** n_dim
+        corners = []
+        for i in range(n_corners):
+            inds = [int(s) for s in f.format(i)]  # convert i to binary list
+            corner = [self.limits[d][ind] for d, ind in enumerate(inds)]
+            corners.append(corner)
+        return corners
+
+    @property
+    def volume(self):
+        r"""float: volume of AABB
+
+        The volume :math:`V_n` of an AABB with side lengths
+        :math:`l_1 \ldots l_n` is:
+
+        .. math::
+
+            V_1 &= l_1 \\
+            V_2 &= l_1 l_2 \\
+            V_3 &= l_1 l_2 l_3 \\
+            V_n &= \prod_{i=1}^n l_i
+
+        """
+        vol = 1
+        for lb, ub in self.limits:
+            vol *= ub - lb
+        return vol
 
 
 class AABBTree(object):
