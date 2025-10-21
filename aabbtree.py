@@ -314,7 +314,9 @@ class AABBTree(object):
         if self.is_leaf:
             return 0
         else:
-            return 1 + max(self.left.depth, self.right.depth)
+            left_depth = 0 if self.left is None else self.left.depth
+            right_depth = 0 if self.right is None else self.right.depth
+            return 1 + max(left_depth, right_depth)
 
     def add(self, aabb, value=None, method='volume'):
         r"""Add node to tree
