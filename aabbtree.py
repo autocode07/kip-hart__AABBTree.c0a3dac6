@@ -181,12 +181,6 @@ class AABB(object):
         """
         if (self.limits is None) or (aabb.limits is None):
             return False
-
-        for (min1, max1), (min2, max2) in zip(self.limits, aabb.limits):
-            if min1 >= max2:
-                return False
-            if min2 >= max1:
-                return False
         return True
 
     def overlap_volume(self, aabb):
