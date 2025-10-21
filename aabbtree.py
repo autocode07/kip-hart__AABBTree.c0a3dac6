@@ -5,7 +5,7 @@ __all__ = ['AABB', 'AABBTree']
 __author__ = 'Kenneth (Kip) Hart'
 
 
-class AABB(object):
+class AABB():
     """Axis-aligned bounding box (AABB)
 
     The AABB is a d-dimensional box.
