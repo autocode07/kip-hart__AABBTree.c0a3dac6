@@ -53,9 +53,6 @@ class AABB(object):
         """___next__ for Python 2"""
         return self.__next__()
 
-    def __getitem__(self, key):
-        return self.limits[key]
-
     def __len__(self):
         return len(self.limits)
 
@@ -188,38 +185,6 @@ class AABB(object):
             if min2 >= max1:
                 return False
         return True
-
-    def overlap_volume(self, aabb):
-        r"""Determine volume of overlap between AABBs
-
-        Let :math:`\left(l_i^{(1)}, u_i^{(1)}\right)` be the i-th dimension
-        lower and upper bounds for AABB 1, and let
-        :math:`\left(l_i^{(2)}, u_i^{(2)}\right)` be the lower and upper bounds
-        for AABB 2. The volume of overlap is:
-
-        .. math::
-
-            V = \prod_{i=1}^n \text{max}\left(0,
-                \text{min}\left(u_i^{(1)}, u_i^{(2)}\right) -
-                \text{max}\left(l_i^{(1)}, l_i^{(2)}\right)
-                \right)
-
-        Args:
-            aabb (AABB): The AABB to calculate for overlap volume
-
-        Returns:
-            float: Volume of overlap
-        """  # NOQA: E501
-
-        volume = 1
-        for (min1, max1), (min2, max2) in zip(self.limits, aabb.limits):
-            overlap_min = max(min1, min2)
-            overlap_max = min(max1, max2)
-            if overlap_min >= overlap_max:
-                return 0
-
-            volume *= overlap_max - overlap_min
-        return volume
 
 
 class AABBTree(object):
