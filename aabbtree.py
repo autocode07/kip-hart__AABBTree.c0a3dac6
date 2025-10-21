@@ -100,7 +100,6 @@ class AABB(object):
             return cls(aabb1.limits)
 
         if len(aabb1.limits) != len(aabb2.limits):
-            e_str = 'AABBs of different dimensions: ' + str(len(aabb1))
             e_str += ' and ' + str(len(aabb2))
             raise ValueError(e_str)
 
